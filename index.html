@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин Разработок</title>
+    <style>
+        /* =========================================
+           OZON STYLE CSS
+           ========================================= */
+        
+        :root {
+            /* Ozon Palette */
+            --ozon-blue: #005BFF;       /* Основной синий */
+            --ozon-blue-hover: #0042cc; /* Темно-синий для наведения */
+            --ozon-green: #00A651;      /* Зеленый для цены/скидок */
+            --ozon-bg: #F2F4F7;         /* Светло-серый фон */
+            --ozon-text: #001A34;       /* Темный текст */
+            --ozon-gray: #828B97;       /* Серый текст описания */
+            --card-white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--ozon-bg);
+            color: var(--ozon-text);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-white);
+            padding: 16px 40px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--ozon-blue);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1240px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            margin-bottom: 24px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* Product Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px; /* Меньший отступ как на маркетплейсах */
+        }
+
+        /* Product Card */
+        .product-card {
+            background: var(--card-white);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+            border-color: rgba(0, 91, 255, 0.1);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 240px; /* Чуть выше картинки */
+            object-fit: cover;
+            background-color: #F0F2F5;
+        }
+
+        .card-content {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            color: var(--ozon-text);
+        }
+
+        .card-desc {
+            color: var(--ozon-gray);
+            font-size: 13px;
+            margin-bottom: 16px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3; /* Обрезать текст после 3 строк */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--ozon-green); /* Зеленая цена как на Ozon */
+        }
+
+        .btn-buy {
+            background-color: var(--ozon-blue);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-buy:hover {
+            background-color: var(--ozon-blue-hover);
+        }
+
+        /* =========================================
+           MODAL STYLES (Ozon Style)
+           ========================================= */
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        @media (min-width: 900px) {
+            .modal-content {
+                flex-direction: row;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--ozon-gray);
+            z-index: 20;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            text-align: center;
+            line-height: 32px;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            color: var(--ozon-blue);
+            background: #fff;
+        }
+
+        /* Carousel Styles */
+        .modal-gallery {
+            flex: 1.2;
+            background: #F5F5F5;
+            position: relative;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            max-height: 600px;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            border: none;
+            color: var(--ozon-text);
+            font-size: 24px;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .carousel-btn:hover {
+            background: white;
+            color: var(--ozon-blue);
+        }
+
+        .prev-btn { left: 15px; }
+        .next-btn { right: 15px; }
+
+        /* Modal Details */
+        .modal-details {
+            flex: 1;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--ozon-text);
+        }
+
+        .modal-price {
+            font-size: 28px;
+            color: var(--ozon-green);
+            font-weight: 800;
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .modal-desc {
+            color: var(--ozon-text);
+            margin-bottom: 32px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .modal-buy-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            background-color: var(--ozon-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        
+        .modal-buy-btn:hover {
+            background-color: var(--ozon-blue-hover);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aaa; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <h1>English Level</h1>
+        <div>
+            <span style="font-size: 14px; color: var(--ozon-gray);">Поддержка: help@devstore.ru</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2 class="section-title">Каталог товаров</h2>
+        
+        <!-- Grid Container -->
+        <div class="products-grid" id="products-container">
+            <!-- Cards appear here via JS -->
+        </div>
+    </div>
+
+    <!-- Modal Structure -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            
+            <!-- Left side: Carousel -->
+            <div class="modal-gallery">
+                <button class="carousel-btn prev-btn" onclick="changeSlide(-1)">&#10094;</button>
+                <img id="modal-img" src="" alt="Product Image">
+                <button class="carousel-btn next-btn" onclick="changeSlide(1)">&#10095;</button>
+            </div>
+
+            <!-- Right side: Details -->
+            <div class="modal-details">
+                <h2 id="modal-title" class="modal-title">Product Title</h2>
+                <span id="modal-price" class="modal-price">0 ₽</span>
+                <p id="modal-desc" class="modal-desc">Description...</p>
+                
+                <!-- Buy Link Button -->
+                <a href="#" id="modal-link" class="modal-buy-btn" target="_blank">Купить сейчас</a>
+                
+                <div style="margin-top: 20px; font-size: 12px; color: var(--ozon-gray);">
+                    * После оплаты вы получите ссылку на скачивание на почту.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           JAVASCRIPT CONFIGURATION
+           ========================================= */
+
+        // 1. НАСТРОЙКА ТОВАРОВ
+        // Замените ссылки на картинки и цены на свои.
+        const products = [
+            {
+                id: 1,
+                title: "Daily Routine",
+                price: "450₽",
+                shortDesc: "",
+                fullDesc: "Полноценный шаблон Telegram бота на Python (Aiogram). Включает в себя: базу данных пользователей, корзину товаров, интеграцию с ЮKassa/Stripe, админ-панель для добавления товаров прямо из телеграма. Код чистый, с комментариями.",
+                buyLink: "https://gumroad.com/l/example1", 
+                images: [
+                    "https://postimg.cc/679D4gZj",
+                    "https://via.placeholder.com/600x400/0042cc/ffffff?text=Admin+Panel",
+                    "https://via.placeholder.com/600x400/002a80/ffffff?text=Code+Example"
+                ]
+            },
+            {
+                id: 2,
+                title: "Winter Activity",
+                price: "450₽",
+                shortDesc: "",
+                fullDesc: "Адаптивная тема для интернет-магазина. Темная тема, фильтры товаров, страница корзины и оформления заказа. Написано на React + Tailwind CSS. Идеально для быстрого старта своего проекта.",
+                buyLink: "https://gumroad.com/l/example2",
+                images: [
+                    "https://postimg.cc/679D4gZj' target='_blank'><img src='https://i.postimg.cc/MGRxN8pS/Whisk-9b6b93c6af9cef4b8854fbdb8787aa2adr.png' border='0' alt='Whisk-9b6b93c6af9cef4b8854fbdb8787aa2adr'></a>",
+                    "https://via.placeholder.com/600x400/008f45/ffffff?text=Product+Page"
+                ]
+            },
+            {
+                id: 3,
+                title: "Sport",
+                price: "450₽",
+                shortDesc: "",
+                fullDesc: "Универсальный парсер на Python (BeautifulSoup/Selenium). Собирает заголовки, цены и ссылки. Результат выгружает в CSV или Excel файл. Есть настройка прокси и задержек.",
+                buyLink: "https://gumroad.com/l/example3",
+                images: [
+                    "https://postimg.cc/WdMvk0Hz",
+                    "https://via.placeholder.com/600x400/d90e4a/ffffff?text=Excel+Result"
+                ]
+            },
+            {
+                id: 4,
+                title: "Present Continuous",
+                price: "450₽",
+                shortDesc: "",
+                fullDesc: "Простой и стильный Landing Page. Секции: О нас, Услуги, Отзывы, Контакты. Легко редактировать через HTML/CSS. Адаптивен под мобильные устройства.",
+                buyLink: "#",
+                images: [
+                    "https://via.placeholder.com/600x400/828B97/ffffff?text=Landing+Page+Design"
+                ]
+            }
+        ];
+
+        // 2. RENDER PRODUCTS
+        const container = document.getElementById('products-container');
+
+        function renderProducts() {
+            container.innerHTML = '';
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const thumbnail = product.images[0]; 
+
+                card.innerHTML = `
+                    <img src="${thumbnail}" alt="${product.title}" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">${product.title}</h3>
+                        <p class="card-desc">${product.shortDesc}</p>
+                        <div class="card-footer">
+                            <span class="price">${product.price}</span>
+                            <button class="btn-buy" onclick="openModal(${product.id})">Подробнее</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 3. MODAL LOGIC
+        let currentProduct = null;
+        let currentImageIndex = 0;
+
+        function openModal(id) {
+            currentProduct = products.find(p => p.id === id);
+            currentImageIndex = 0;
+
+            document.getElementById('modal-title').innerText = currentProduct.title;
+            document.getElementById('modal-price').innerText = currentProduct.price;
+            document.getElementById('modal-desc').innerText = currentProduct.fullDesc;
+            document.getElementById('modal-link').href = currentProduct.buyLink;
+            
+            updateCarouselImage();
+            document.getElementById('product-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').classList.remove('active');
+        }
+
+        document.getElementById('product-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // 4. CAROUSEL LOGIC
+        function changeSlide(direction) {
+            if (!currentProduct) return;
+
+            currentImageIndex += direction;
+
+            if (currentImageIndex >= currentProduct.images.length) {
+                currentImageIndex = 0;
+            } else if (currentImageIndex < 0) {
+                currentImageIndex = currentProduct.images.length - 1;
+            }
+
+            updateCarouselImage();
+        }
+
+        function updateCarouselImage() {
+            const imgElement = document.getElementById('modal-img');
+            if(currentProduct && currentProduct.images.length > 0) {
+                imgElement.src = currentProduct.images[currentImageIndex];
+            }
+        }
+
+        // Init
+        renderProducts();
+
+    </script>
+</body>
+</html>
